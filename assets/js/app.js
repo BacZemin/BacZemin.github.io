@@ -8,7 +8,7 @@
 
   // Add a theme here after adding its palette to assets/css/themes.css
   const THEMES = ['tokyo-night', 'catppuccin', 'gruvbox', 'nord', 'everforest', 'kanagawa', 'rose-pine-dawn', 'catppuccin-latte'];
-  const WS = ['about', 'research', 'pubs', 'talks', 'skills', 'shell'];
+  const WS = ['about', 'research', 'pubs', 'talks', 'skills', 'github'];
   const CANONICAL = 'https://baczemin.github.io/';
 
   // ── tiny helpers ─────────────────────────────────────────────────
@@ -32,11 +32,14 @@
   const link = (url, text, cls = '') => `<a class="${cls}" href="${esc(url)}"${ext(url)}>${esc(text)}</a>`;
 
   let S = null;                       // site data from site.yaml
+  let G = null;                       // GitHub data from data/github.json (refreshed daily by an Action)
   const state = { ws: null, focus: 0, sel: { research: 0, talks: 0, pubs: -1 }, query: '' };
 
   // ── boot ─────────────────────────────────────────────────────────
   async function boot() {
     const bootEl = $('#boot pre');
+    // GitHub data is optional: if it's missing, only the github workspace says so
+    const gh = fetch('data/github.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     try {
       const res = await fetch('site.yaml', { cache: 'no-cache' });
       if (!res.ok) throw new Error(`HTTP ${res.status} fetching site.yaml`);
@@ -47,13 +50,14 @@
           : '<span class="c-yellow">Check the line number above for a YAML typo (indentation, a stray colon, tabs).</span>');
       return;
     }
+    G = await gh;
     render();
     bindGlobal();
     applyTheme(document.documentElement.dataset.theme, false);
     route();
     window.addEventListener('hashchange', route);
     if (/[?&]ref=qr\b/.test(location.search)) {
-      setTimeout(() => toast('welcome', 'Scanned a QR code? Tap around below, or try the shell.'), 600);
+      setTimeout(() => toast('welcome', 'Scanned a QR code? Tap around below.'), 600);
     }
     tickClock(); setInterval(tickClock, 15000);
   }
@@ -114,12 +118,22 @@
       if (el.dataset.act) act(el.dataset.act);
     });
 
-    // shell
-    Term.mount($('#term'), termCtx());
-
     // meters animate in when skills opens
     startHelix();
   }
+
+  // contact icons: 16×16 line art in currentColor so they follow the theme.
+  // Keys match `label:` in site.yaml links; unknown labels fall back to text.
+  const svg = (body, fill = false) => `<svg viewBox="0 0 16 16" aria-hidden="true" ${fill ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"'}>${body}</svg>`;
+  const ICON = {
+    email: svg('<rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="M2 4l6 5 6-5"/>'),
+    github: svg('<path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>', true),
+    orcid: svg('<circle cx="8" cy="8" r="6.6"/><path d="M5.6 6.6v4.2M5.6 4.7v.01M8 4.9v5.9h1.4a2.95 2.95 0 000-5.9z"/>'),
+    scholar: svg('<path d="M1 6.5L8 2l7 4.5L8 11z"/><path d="M4 8.4v3.1c1.2 1.2 2.5 1.8 4 1.8s2.8-.6 4-1.8V8.4M14.5 6.8v3.6"/>'),
+    linkedin: svg('<rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M5 7v4.5M5 4.6v.01M8 11.5V7m0 2c0-1.2.8-2 1.8-2S11.5 7.7 11.5 9v2.5"/>'),
+    x: svg('<path d="M2.5 2.5l11 11M13.5 2.5l-11 11"/>'),
+    cv: svg('<path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3M5.5 8h5M5.5 10.5h5M5.5 13h3"/>'),
+  };
 
   const R = {
     about() {
@@ -153,9 +167,10 @@
           <button class="chip" data-go="research">◆ research</button>
         </div>`;
       const now = (p.now || []).length ? `<div class="sub">~/now.md</div><ul class="now">${p.now.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+      const ico = (label) => `<span class="k" title="${esc(label)}">${ICON[label] ? `${ICON[label]}<span class="sr">${esc(label)}</span>` : esc(label)}</span>`;
       const links = `<ul class="linklist">${S.links.map((l) =>
-        `<li><span class="k">${esc(l.label)}</span>${link(l.url, l.text || l.url)}</li>`).join('')}
-        ${p.cv ? `<li><span class="k">cv</span><a href="${esc(p.cv)}" target="_blank" rel="noopener">cv.pdf</a></li>` : ''}</ul>${now}`;
+        `<li>${ico(l.label)}${link(l.url, l.text || l.url)}</li>`).join('')}
+        ${p.cv ? `<li>${ico('cv')}<a href="${esc(p.cv)}" target="_blank" rel="noopener">cv.pdf</a></li>` : ''}</ul>${now}`;
       const bio = `<div class="bio-row"><div class="md">${md(p.bio)}</div>
         <pre class="helix" id="helix" aria-hidden="true" title="a rotating DNA helix; yellow C's are methylated CpGs"></pre></div>`;
       return pane('p-fetch', 'fastfetch', fetch) +
@@ -222,18 +237,77 @@
         pane('p-awards', '~/awards', aw);
     },
 
-    shell() {
-      return pane('p-term', 'zsh — ~', `<div class="term" id="term"></div>`, 'type help');
+    github() {
+      const login = G?.login || 'BacZemin';
+      const profile = `https://github.com/${login}`;
+      if (!G) {
+        const msg = `<p class="muted">GitHub data isn't available right now. See ${link(profile, 'github.com/' + login)}.</p>`;
+        return pane('p-heat', 'gh — contributions', msg) + pane('p-repos', `gh repo list ${login}`, '');
+      }
+      return pane('p-heat', 'gh — contributions', renderHeatmap(G, profile)) +
+        pane('p-repos', `gh repo list ${login}`, renderRepos(G, profile));
     },
   };
 
-  function uptime(start) {
-    if (!start) return '';
-    const [y, m] = dstr(start).split('-').map(Number);
-    const now = new Date();
-    let months = (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - (m || 1));
-    const yy = Math.floor(months / 12), mm = months % 12;
-    return `${yy} year${yy === 1 ? '' : 's'}, ${mm} month${mm === 1 ? '' : 's'} (PhD)`;
+  // ── GitHub: ASCII contribution heatmap, one block per calendar year ──
+  const HEAT = ['·', '░', '▒', '▓', '█'];
+  function renderHeatmap(g, profile) {
+    // levels like GitHub's: quartiles of the non-zero days, across all years
+    const nz = g.years.flatMap((y) => y.counts).filter((c) => c > 0).sort((a, b) => a - b);
+    const q = (p) => nz[Math.floor(p * (nz.length - 1))] || 1;
+    const [t1, t2, t3] = [q(0.25), q(0.5), q(0.75)];
+    const level = (c) => (c <= 0 ? 0 : c <= t1 ? 1 : c <= t2 ? 2 : c <= t3 ? 3 : 4);
+    const today = new Date().toISOString().slice(0, 10);
+    const fmt = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    const DAY = 864e5;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    const blocks = g.years.map((y) => {
+      const t0 = Date.UTC(y.year, 0, 1), off = new Date(t0).getUTCDay();   // weeks start on Sunday, like GitHub
+      const cols = Math.ceil((off + y.counts.length) / 7);
+      // month labels on the column where each month's 1st falls
+      const head = Array(cols).fill(' ');
+      months.forEach((m, i) => {
+        const col = Math.floor((off + (Date.UTC(y.year, i, 1) - t0) / DAY) / 7);
+        if (col + m.length <= cols && head.slice(col, col + m.length).every((c) => c === ' ')) [...m].forEach((ch, k) => (head[col + k] = ch));
+      });
+      const rows = [];
+      for (let r = 0; r < 7; r++) {
+        let line = '';
+        for (let c = 0; c < cols; c++) {
+          const i = c * 7 + r - off, t = t0 + i * DAY;
+          if (i < 0 || i >= y.counts.length || new Date(t).toISOString().slice(0, 10) > today) { line += ' '; continue; }
+          const n = y.counts[i], l = level(n);
+          line += `<span class="h${l}" title="${fmt(t)} · ${n} contribution${n === 1 ? '' : 's'}">${HEAT[l]}</span>`;
+        }
+        rows.push(line);
+      }
+      return `<div class="hm-year"><span class="y">${y.year}</span><span class="t">${y.total} contribution${y.total === 1 ? '' : 's'}</span></div>
+        <pre class="hm"><span class="hm-m">${head.join('')}</span>\n${rows.join('\n')}</pre>`;
+    }).join('');
+    const total = g.years.reduce((a, y) => a + y.total, 0);
+    const first = g.years[g.years.length - 1]?.year;
+    return `<p class="hm-sum"><span class="c-green b">${total}</span> contributions since ${first} · ${link(profile, 'github.com/' + g.login)}</p>
+      ${blocks}
+      <p class="hm-legend">less <span class="h0">${HEAT[0]}</span> <span class="h1">${HEAT[1]}</span> <span class="h2">${HEAT[2]}</span> <span class="h3">${HEAT[3]}</span> <span class="h4">${HEAT[4]}</span> more</p>`;
+  }
+
+  // dot colours for the languages used in the repos (GitHub's own colours)
+  const LANG = { R: '#198CE7', Python: '#3572A5', JavaScript: '#f1e05a', TypeScript: '#3178c6', HTML: '#e34c26', CSS: '#663399',
+    Shell: '#89e051', 'C++': '#f34b7d', TeX: '#3D6117', 'Jupyter Notebook': '#DA5B0B', Nextflow: '#3ac486', Lua: '#000080' };
+  function visibleRepos(g) {
+    const hide = new Set((S.github?.hide || []).map(String));
+    return g.repos.filter((r) => !hide.has(r.name));
+  }
+  function renderRepos(g, profile) {
+    const rows = visibleRepos(g).map((r) => `<li>
+        <div class="rh">${link(r.url, r.name, 'rn')}${r.stars ? `<span class="st">★ ${r.stars}</span>` : ''}
+          ${r.language ? `<span class="lang"><i style="background:${LANG[r.language] || 'var(--muted)'}"></i>${esc(r.language)}</span>` : ''}
+          <span class="up">${esc(r.pushed)}</span></div>
+        ${r.description ? `<div class="rd">${esc(r.description)}</div>` : ''}
+        ${r.homepage ? `<div class="rl">${link(r.homepage, '↗ ' + r.homepage.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</div>` : ''}
+      </li>`).join('');
+    return `<ul class="repos">${rows}</ul><p class="muted small" style="margin-top:12px">${link(profile + '?tab=repositories', 'all repositories on GitHub ↗')}</p>`;
   }
 
   const shortVenue = (v) => {
@@ -479,7 +553,7 @@
     if (isNarrow()) window.scrollTo(0, 0);
     if (ws === 'skills') animateMeters();
     requestAnimationFrame(() => ditherIn($(`.ws[data-ws="${ws}"]`)));
-    if (ws === 'shell' && !isCoarse()) setTimeout(() => $('#term input')?.focus(), 30);
+    if (ws === 'github') requestAnimationFrame(() => $$('.hm').forEach((h) => (h.scrollLeft = h.scrollWidth)));   // newest weeks in view on phones
     document.title = ws === 'about' ? S.profile.name : `${ws} · ${S.profile.name}`;
   }
 
@@ -640,6 +714,7 @@
       ...WS.map((w, i) => ({ label: `go ${w}`, hint: String(i + 1), run: () => go(w) })),
       ...S.projects.map((p) => ({ label: `project: ${p.title}`, hint: p.kind, run: () => go('research', p.id) })),
       ...S.talks.map((t) => ({ label: `talk: ${shortVenue(t.venue)} — ${t.title}`, hint: t.date.slice(0, 7), run: () => go('talks', t.id) })),
+      ...(G ? visibleRepos(G).map((r) => ({ label: `repo: ${r.name}`, hint: r.language || 'github', run: () => openUrl(r.url) })) : []),
       ...S.publications.map((p) => ({ label: `paper: ${p.title}`, hint: String(p.year), run: () => p.doi ? window.open(`https://doi.org/${p.doi}`, '_blank', 'noopener') : go('pubs') })),
       ...THEMES.map((t) => ({ label: `theme: ${t}`, hint: 't', run: () => applyTheme(t) })),
       ...S.links.map((l) => ({ label: `open ${l.label}`, hint: l.text || '', run: () => openUrl(l.url) })),
@@ -714,7 +789,6 @@
       if (k === '?') { openOverlay('help'); return; }
       if (k === ':') { e.preventDefault(); openOverlay('palette'); return; }
       if (k === '/') { e.preventDefault(); go('pubs'); setTimeout(() => $('#pub-q').focus(), 20); return; }
-      if (k === '`' || k === '~') { e.preventDefault(); go('shell'); setTimeout(() => $('#term input')?.focus(), 30); return; }
       if (k === 'l' || k === 'ArrowRight') { e.preventDefault(); setFocus(state.focus + 1); return; }
       if (k === 'h' || k === 'ArrowLeft') { e.preventDefault(); setFocus(state.focus - 1); return; }
 
@@ -741,16 +815,6 @@
         }
       }
     });
-  }
-
-  // ── context handed to the shell (term.js) ────────────────────────
-  function termCtx() {
-    return {
-      get S() { return S; },
-      WS, THEMES, go, applyTheme, openUrl, showQR, copy, shareUrl, uptime, shortVenue, qrcode,
-      theme: () => document.documentElement.dataset.theme,
-      openPalette: () => openOverlay('palette'),
-    };
   }
 
   boot();
