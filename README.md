@@ -31,26 +31,34 @@ No build step, no npm, no framework. It is static HTML, CSS and JS, and all the 
 
 **New CV:** replace `assets/cv.pdf` and use the same filename.
 
+## GitHub workspace
+
+Page 6 shows a contribution heatmap for every year since 2023, plus your public repos (not forks), most recently pushed first.
+
+- The data comes from `data/github.json`. A GitHub Action refreshes it every day at 06:17 UTC and only commits when something changed.
+- **Because of that bot commit, run `git pull` before you push** if the Action has run since your last pull.
+- **New repo and you don't want to wait a day?** Open the Actions tab, pick "github data" and click "Run workflow". Or refresh locally: `GITHUB_TOKEN=$(gh auth token) node scripts/fetch-github.mjs`.
+- **To hide a repo,** add its name to `github: hide:` in `site.yaml`.
+- The heatmap counts what your GitHub profile counts. To include private-repo activity, turn on "Include private contributions on my profile" in GitHub's profile settings.
+
 ## QR codes for slides
 
 - Open the page you want people to land on, then press **`q`** (or click `▣ qr` in the top bar).
 - Download it as **svg (theme)** (accent colour, transparent background, for dark slides), **svg (black)** (for white slides) or **png**.
 - QR codes always point to `https://baczemin.github.io/?ref=qr…`, even when you make them from localhost. Visitors who arrive that way see a small "welcome" note.
 - **One QR per talk:** add a `slug: bioc2026` to the talk in `site.yaml`, open `#talks/bioc2026`, and press `q`. Scanning it opens that talk's abstract and links.
-- From the shell, the `qr` command prints a scannable QR code in text.
 
 ## Keyboard (press `?` on the site)
 
 | key | action |
 |---|---|
-| `1`–`6` | switch workspace (about, research, pubs, talks, skills, shell) |
+| `1`–`6` | switch workspace (about, research, pubs, talks, skills, github) |
 | `h` / `l`, `←` / `→` | move focus between panes |
 | `j` / `k`, `↑` / `↓` | move through a list; `Enter` opens the item |
 | `/` | search publications |
 | `:` or `Ctrl+K` | command palette |
 | `t` / `T` | next / previous theme |
 | `q` | QR code for the current page |
-| `` ` `` | jump to the shell |
 
 URL tricks:
 - `?theme=rose-pine-dawn` forces a theme, which is good for bright rooms and projectors.
@@ -64,7 +72,9 @@ index.html             page shell + SEO metadata (edit the <head> if your name/a
 assets/css/themes.css  colour themes; to add one, copy a block and add its name to THEMES in app.js
 assets/css/tui.css     layout
 assets/js/app.js       renders site.yaml; routing, keyboard, palette, QR
-assets/js/term.js      the shell; add commands to CMDS
+data/github.json       repos + contribution heatmap (written by the daily Action; don't edit by hand)
+scripts/fetch-github.mjs   fetches data/github.json from GitHub's API
+.github/workflows/github-data.yml   runs the fetch daily, commits only when the data changed
 assets/cv.pdf          your CV
 assets/img/og.png      preview image shown when the link is shared (1200×630 screenshot)
 vendor/                js-yaml 4.1.0, qrcode-generator 1.4.4 (MIT), stored in the repo

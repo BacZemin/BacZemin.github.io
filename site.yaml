@@ -137,6 +137,13 @@ gallery:
     alt: "Group photo of the Laird Lab outside the Van Andel Institute, 2023"
     credit: "Terry Ballard, VAI"
 
+# ── GitHub workspace ───────────────────────────────────────────────────
+#  Repos and the contribution heatmap come from data/github.json, which a
+#  GitHub Action (.github/workflows/github-data.yml) refreshes every day.
+#  Your public, non-fork repos show automatically; list names here to hide them.
+github:
+  hide: [test]
+
 # ── Research projects ───────────────────────────────────────────────────
 #  kind: thesis | software | side
 #  links: optional list of { label, url }
