@@ -126,50 +126,42 @@
       const p = S.profile;
       const counts = {
         pub: S.publications.filter((x) => x.status === 'published').length,
-        prep: S.publications.filter((x) => x.status !== 'published').length,
-        talk: S.talks.length,
+        prep: p.in_prep ?? S.publications.filter((x) => x.status !== 'published').length,
       };
       const kv = [
-        ['name', esc(p.name)],
         ['role', esc(p.role)],
         ['lab', `${p.lab_url ? link(p.lab_url, p.lab) : esc(p.lab)} @ ${esc(p.org)}`],
         ['focus', esc((p.focus || []).join(', '))],
-        ['stack', esc(p.stack)],
-        ['uptime', esc(uptime(p.phd_start))],
         ['papers', `${counts.pub} published${counts.prep ? ` · ${counts.prep} in prep` : ''}`],
-        ['talks', `${counts.talk} talks &amp; posters`],
-        ['loc', esc(p.location)],
       ].filter(([, v]) => v && v !== 'undefined');
       const sw = ['--red', '--orange', '--yellow', '--green', '--cyan', '--accent', '--accent2', '--fg']
         .map((c) => `<span style="background:var(${c})"></span>`).join('');
+      const head = p.photo ? photoFig({ src: p.photo, alt: `Photo of ${p.name}` }, 'headshot', '1/1') : '';
       const fetch = `
-        <h1 class="hero">${esc(p.name)}<small>${esc(p.role)} · ${esc(p.org)}</small></h1>
+        <h1 class="hero">${esc(p.name)}${p.name_ko ? ` - <span class="ko" lang="ko">${esc(p.name_ko)}</span>` : ''}</h1>
         <div class="fetch">
-          ${p.photo ? photoFig({ src: p.photo, alt: `Photo of ${p.name}` }, 'headshot', '1/1', 'onerror')
-            : `<pre class="helix" id="helix" aria-hidden="true" title="a rotating DNA helix; yellow C's are methylated CpGs"></pre>`}
+          ${head}
           <div class="fetch-info">
-            <div class="who"><span class="u">${esc(p.short || 'me')}</span>@<span class="h">${esc(p.host || 'lab')}</span></div>
-            <div class="rule">${'─'.repeat(40)}</div>
             <dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
             <div class="swatches" aria-hidden="true">${sw}</div>
+            ${p.tagline ? `<p class="tagline">${esc(p.tagline)}</p>` : ''}
+            ${p.status ? `<p class="status"><span class="dot" aria-hidden="true">●</span> ${esc(p.status)}</p>` : ''}
           </div>
         </div>
-        <p class="tagline">${esc(p.tagline)}</p>
         <div class="cta">
           <button class="chip primary" data-go="pubs">▤ publications</button>
           <button class="chip" data-go="research">◆ research</button>
-          ${p.cv ? `<a class="chip" href="${esc(p.cv)}" target="_blank" rel="noopener">↓ cv.pdf</a>` : ''}
-          ${S.links.find((l) => l.label === 'email') ? `<a class="chip" href="${esc(S.links.find((l) => l.label === 'email').url)}">✉ email</a>` : ''}
         </div>`;
       const now = (p.now || []).length ? `<div class="sub">~/now.md</div><ul class="now">${p.now.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
       const links = `<ul class="linklist">${S.links.map((l) =>
         `<li><span class="k">${esc(l.label)}</span>${link(l.url, l.text || l.url)}</li>`).join('')}
         ${p.cv ? `<li><span class="k">cv</span><a href="${esc(p.cv)}" target="_blank" rel="noopener">cv.pdf</a></li>` : ''}</ul>${now}`;
+      const bio = `<div class="bio-row"><div class="md">${md(p.bio)}</div>
+        <pre class="helix" id="helix" aria-hidden="true" title="a rotating DNA helix; yellow C's are methylated CpGs"></pre></div>`;
       return pane('p-fetch', 'fastfetch', fetch) +
-        pane('p-bio', '~/bio.md', `<div class="md">${md(p.bio)}</div>`) +
+        pane('p-bio', '~/bio.md', bio) +
         (S.gallery.length ? pane('p-photos', '~/photos', renderGallery(), 'hover · click') : '') +
-        pane('p-links', '~/.contact', links) +
-        pane('p-log', 'journalctl --user -r', renderLog());
+        pane('p-links', '~/.contact', links);
     },
 
     research() {
@@ -195,8 +187,7 @@
         <input id="pub-q" type="search" placeholder="filter by title, author, journal, year…" autocomplete="off" spellcheck="false">
         <span class="count" id="pub-count"></span></div>
         <ol class="pubs" id="pubs" reversed></ol>`;
-      return pane('p-pubs', '~/publications', search, '/ to search') +
-        pane('p-stats', '~/publications/stats', renderPubStats());
+      return pane('p-pubs', '~/publications', search, '/ to search');
     },
 
     talks() {
@@ -250,23 +241,12 @@
     return m ? m[1] : String(v || '');
   };
 
-  function renderLog() {
-    const ev = [
-      ...S.talks.map((t) => ({ d: t.date, lvl: t.type === 'poster' ? 'poster' : 'talk', text: `${shortVenue(t.venue)} — ${t.title}`, href: `#talks/${t.id}` })),
-      ...S.publications.filter((p) => p.status === 'published').map((p) => ({ d: String(p.year), lvl: 'pub', text: `${p.venue} — ${p.title}`, href: p.doi ? `https://doi.org/${p.doi}` : '#pubs' })),
-      ...S.awards.map((a) => ({ d: String(a.year), lvl: 'award', text: a.what })),
-    ].sort((a, b) => b.d.localeCompare(a.d)).slice(0, 9);
-    return `<ul class="log">${ev.map((e) => `<li><span class="d">${esc(e.d.slice(0, 7))}</span><span class="lvl-${e.lvl}">${e.lvl}</span>` +
-      `<span>${e.href ? `<a href="${esc(e.href)}"${ext(e.href)}>${esc(e.text)}</a>` : esc(e.text)}</span></li>`).join('')}</ul>`;
-  }
-
   function projectDetail(p, inline = false) {
     if (!p) return '<p class="empty">select a project</p>';
     const links = (p.links || []).map((l) => link(l.url, '↗ ' + l.label, 'chip')).join('');
     return `${inline ? '' : `<div class="ph">${esc(p.title)}</div>`}
       <div class="meta">${esc(p.kind || '')}${p.years ? ' · ' + esc(p.years) : ''}</div>
       <p>${esc(p.summary || '')}</p>
-      ${p.detail ? md(p.detail) : ''}
       ${figBlock(p.image)}
       ${p.tags ? `<div class="tags">${p.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
       ${links ? `<div class="actions">${links}</div>` : ''}`;
@@ -287,9 +267,9 @@
 
   // ── photos: dithered canvas + real image revealed on hover/tap ───
   //  aspect: crop ratio like '3/2' ('' = keep the photo's own shape)
-  function photoFig(ph, cls = '', aspect = '', fallback = '') {
+  function photoFig(ph, cls = '', aspect = '') {
     const style = aspect ? ` style="aspect-ratio:${aspect}"` : '';
-    return `<figure class="photo ${cls}" data-aspect="${esc(aspect)}"${fallback ? ' data-fallback="helix"' : ''}${style} tabindex="0">
+    return `<figure class="photo ${cls}" data-aspect="${esc(aspect)}"${style} tabindex="0">
       <canvas aria-hidden="true"></canvas>
       <img class="real" src="${esc(ph.src)}" alt="${esc(ph.alt || ph.caption || '')}" decoding="async">
     </figure>`;
@@ -300,7 +280,7 @@
     return `<div class="fig">${photoFig(im, 'science')}${im.caption ? `<div class="cap">${esc(im.caption)}</div>` : ''}</div>`;
   }
   function renderGallery() {
-    const SHOW = 6;                       // thumbnails on the home page; the rest via the lightbox
+    const SHOW = 4;                       // thumbnails on the home page; the rest via the lightbox
     const thumbs = S.gallery.slice(0, SHOW).map((g, i) => `<button class="thumb" data-lightbox="${i}" aria-label="Open photo: ${esc(g.caption || g.alt || '')}">
         ${photoFig(g, '', '4/3').replace(' tabindex="0"', '')}<span class="cap">${esc(g.caption || '')}</span></button>`).join('');
     const more = S.gallery.length > SHOW
@@ -362,13 +342,7 @@
       g.putImageData(data, 0, 0);
       fig.classList.add('ready');
     };
-    const fail = () => {
-      // missing headshot → fall back to the ASCII helix
-      if (fig.dataset.fallback === 'helix') {
-        fig.outerHTML = `<pre class="helix" id="helix" aria-hidden="true"></pre>`;
-        startHelix();
-      } else fig.classList.add('broken');
-    };
+    const fail = () => fig.classList.add('broken');
     if (img.complete) { img.naturalWidth ? run() : fail(); }
     else {
       img.addEventListener('load', run, { once: true });
@@ -393,32 +367,6 @@
     $('#lb-cap').innerHTML = `${esc(g.caption || '')}${g.credit ? ` <span class="muted">· photo: ${esc(g.credit)}</span>` : ''}`;
     $('#lb-count').textContent = `${lbIndex + 1}/${n}`;
     openOverlay('lightbox');
-  }
-
-  function renderPubStats() {
-    const years = {};
-    S.publications.forEach((p) => {
-      const y = p.year; years[y] = years[y] || { pub: 0, prep: 0 };
-      years[y][p.status === 'published' ? 'pub' : 'prep']++;
-    });
-    const ys = Object.keys(years).sort();
-    const max = Math.max(1, ...ys.map((y) => years[y].pub + years[y].prep));
-    const bars = ys.map((y) => {
-      const v = years[y];
-      return `<div class="bar-col" title="${y}: ${v.pub} published${v.prep ? `, ${v.prep} in prep` : ''}">
-        ${v.prep ? `<div class="bar-fill prep" style="height:${(v.prep / max) * 48}px"></div>` : ''}
-        ${v.pub ? `<div class="bar-fill" style="height:${(v.pub / max) * 48}px"></div>` : ''}
-        <div class="lbl">${String(y).slice(2)}</div></div>`;
-    }).join('');
-    const prof = S.links.filter((l) => ['orcid', 'scholar', 'pubmed', 'github'].includes(l.label))
-      .map((l) => `<li><span class="k">${esc(l.label)}</span>${link(l.url, l.text || l.url)}</li>`).join('');
-    const pub = S.publications.filter((p) => p.status === 'published').length;
-    return `<div class="spark"><div class="bars">${bars}</div></div>
-      <div class="stat"><span>published</span><span class="c-green">${pub}</span></div>
-      <div class="stat"><span>in preparation</span><span class="c-orange">${S.publications.length - pub}</span></div>
-      <div class="stat"><span>software packages</span><span class="c-cyan">${S.projects.filter((p) => p.kind === 'software').length}</span></div>
-      <p class="muted small" style="margin-top:12px">profiles</p>
-      <ul class="linklist">${prof}</ul>`;
   }
 
   function hl(text, q) {

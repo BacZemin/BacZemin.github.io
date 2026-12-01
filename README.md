@@ -1,6 +1,6 @@
 # baczemin.github.io
 
-Personal site of **Jaemin (Jamie) Park**: a terminal / tiling-window-manager style page in the spirit of Omarchy and Hyprland.
+Personal site of **Jae Min (Jamie) Park**: a terminal / tiling-window-manager style page in the spirit of Omarchy and Hyprland.
 
 **Live:** https://baczemin.github.io
 
@@ -19,7 +19,7 @@ No build step, no npm, no framework. It is static HTML, CSS and JS, and all the 
    - **Skills** live under `skills:`. `level` (0–100) sets how full the btop meter is.
 2. Preview it locally:
    ```bash
-   cd ~/BacZemin.github.io
+   cd ~/Projects/BacZemin.github.io
    python3 -m http.server 8000      # then open http://localhost:8000
    ```
    If you made a YAML typo, the page says so and gives the line number. The usual causes are tabs instead of spaces, or an unquoted `: ` inside text.

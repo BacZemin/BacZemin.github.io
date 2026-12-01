@@ -14,45 +14,47 @@
 # ═══════════════════════════════════════════════════════════════════════
 
 profile:
-  name: "Jaemin (Jamie) Park"
+  name: "Jae Min (Jamie) Park"
+  name_ko: "박재민"                     # shown after the name: "Jae Min (Jamie) Park - 박재민"
   url: "https://baczemin.github.io/"   # public address — QR codes point here
   short: "jamie"                       # used in the prompt: jamie@vai
   host: "vai"
   role: "PhD Candidate · Bioinformatics & Epigenetics"
   org: "Van Andel Institute Graduate School"
   lab: "Laird Lab"
-  lab_url: "https://www.vai.org/"
+  lab_url: "https://lairdlab.vai.org/"
   location: "Grand Rapids, MI"
   phd_start: 2022-08                   # drives the "uptime" line
-  tagline: "I read the epigenome for signs of aging, in progeria and in all of us."
+  tagline: "I study the aging epigenome."      # highlighted box under the colour tiles
+  status: "looking for postdoc positions!"    # green line under the tagline; delete to hide
   focus:
     - "DNA methylation"
-    - "3D chromatin"
-    - "HGPS / progeria"
+    - "progeria"
     - "epigenetic clocks"
-    - "Bayesian methods"
+    - "aging"
+  # fastfetch "papers" line counts publications above; set this to override the in-prep number
+  # (for manuscripts not listed under publications: yet).
+  in_prep: 4
   stack: "R · Python · Nextflow · SLURM · torch"
+  # Keep this to a few sentences — the site is meant to be skimmed.
   bio: |
-    I'm a computational biologist in Peter Laird's lab at the Van Andel Institute.
-    My thesis maps how a single mutant protein, progerin, rewires the epigenome
-    in Hutchinson-Gilford Progeria Syndrome (HGPS), and how far that rewiring
-    looks like normal aging. I combine DNA methylation arrays, whole-genome bisulfite
-    sequencing, Hi-C, CUT&Tag, ATAC-seq, transcriptomics, proteomics and AlphaFold3
-    structure prediction across mouse tissues, cell models and published datasets.
+    Bioinformatician in [Peter Laird's lab](https://lairdlab.vai.org/) at the Van Andel Institute.
+    I study how progerin, the mutant protein behind Hutchinson-Gilford Progeria
+    Syndrome, rewires the epigenome, and how much that looks like normal aging.
 
-    I also build open-source tools: Bayesian region-level methylation inference
-    (BREAD), a mouse epigenetic-age clock (MEAD), and interpretable deep-learning
-    clocks in R {torch}.
-
-    Before VAI I profiled Parkinson's disease brains in Sreeganga Chandra's lab
-    at Yale, and as an undergraduate at Franklin & Marshall I studied a rare
-    neurodevelopmental disorder in Lancaster Amish children.
-  # "now" — what you're up to (shows under contact on the home page). Keep it short.
-  now:
-    - "Writing up my thesis on epigenetic aging in progeria"            # TODO edit
-    - "First-author manuscript: progeria mouse methylome (in prep)"
-    - "BREAD: Bayesian region-level DNA methylation inference in R"
-    # - "Open to conversations about postdoc positions"                 # uncomment if true
+    I also build open-source tools: **BREAD** (Bayesian region-level methylation),
+    **MEAD** (a mouse epigenetic clock) and deep-learning clocks in R {torch}.
+    More on [LinkedIn](https://www.linkedin.com/in/jae-min-park-b9aa3341b/).
+  # Cut from the bio (paste back if wanted):
+  #   Before VAI I profiled Parkinson's disease brains in Sreeganga Chandra's lab
+  #   at Yale, and as an undergraduate at Franklin & Marshall I studied a rare
+  #   neurodevelopmental disorder in Lancaster Amish children.
+  # "now" — what you're up to (shows under contact on the home page). Uncomment to show.
+  # now:
+  #   - "Writing up my thesis on epigenetic aging in progeria"
+  #   - "First-author manuscript: progeria mouse methylome (in prep)"
+  #   - "BREAD: Bayesian region-level DNA methylation inference in R"
+  #   - "Open to conversations about postdoc positions"
   avatar: "assets/img/logo.png"
   # Headshot shown as the fastfetch "logo" (dithered; hover/tap reveals the real photo).
   # Leave empty ("") to show the ASCII DNA helix instead.
@@ -64,6 +66,7 @@ links:
   - { label: "github",  url: "https://github.com/BacZemin",                text: "BacZemin" }
   - { label: "orcid",   url: "https://orcid.org/0000-0002-9770-7197",      text: "0000-0002-9770-7197" }
   - { label: "scholar", url: "https://scholar.google.com/citations?user=2zQQGScAAAAJ", text: "Google Scholar" }   # TODO verify this is your profile
+  - { label: "linkedin", url: "https://www.linkedin.com/in/jae-min-park-b9aa3341b/", text: "Jae Min Park" }
   - { label: "x",       url: "https://x.com/BacZemin",                     text: "@BacZemin" }
 
 # ── Photos (home page gallery) ─────────────────────────────────────────
@@ -75,6 +78,15 @@ gallery:
   - src: "assets/img/photos/bioc2025-talk.jpg"
     caption: "Talk on deep-learning epigenetic clocks in {torch}, BioC2025 · Jun 2025"
     alt: "Jamie presenting a talk titled Leveraging Deep Learning with torch for Next-Generation Epigenetic Clocks to a seated audience"
+  - src: "assets/img/photos/epigenetics-society-2025-award.jpg"
+    caption: "Receiving a Travel Fellowship, Epigenetics Society International Conference, Chicago · Oct 2025"
+    alt: "Jamie on stage receiving a travel award envelope from two presenters"
+  - src: "assets/img/photos/prf-2025-c.jpg"
+    caption: "Progeria Research Foundation Scientific Workshop · Oct 2025"
+    alt: "Jamie kneeling and fist-bumping a young attendee at the Progeria Research Foundation workshop"
+  - src: "assets/img/photos/mentee-aarzu-2026.jpg"
+    caption: "With my 2026 mentee Aarzu at her poster, Van Andel Institute · 2026"
+    alt: "Jamie and mentee Aarzu standing on either side of her poster, Progerin Drives Senescence-Associated Gene Expression and Closes C/EBP-Enriched Chromatin"
   - src: "assets/img/photos/epigenetics-society-2025-poster.jpg"
     caption: "Poster, Epigenetics Society International Conference · Oct 2025"     # TODO verify event
     alt: "Jamie standing beside a research poster at a conference poster session"
@@ -108,9 +120,9 @@ gallery:
   - src: "assets/img/photos/2025-10-lunch.jpg"
     caption: "Oct 2025"                                                            # TODO add event
     alt: "Jamie with a group of colleagues standing by a lunch table in an atrium"
-  - src: "assets/img/photos/vai-event-2025-09.jpg"
-    caption: "Van Andel Institute · Sep 2025"                                      # TODO add event
-    alt: "Jamie standing between two colleagues at an event"
+  - src: "assets/img/photos/grand-challenges-2025.jpg"
+    caption: "With Sree and Mike at Grand Challenges, Van Andel Institute · 2025"
+    alt: "Selfie of Jamie with three colleagues at the Grand Challenges event at the Van Andel Institute"
   - src: "assets/img/photos/vai-poster-2025-08.jpg"
     caption: "Poster at the Van Andel Institute · Aug 2025"                        # TODO add event
     alt: "Two people presenting a Van Andel Institute poster on an easel"
@@ -362,28 +374,29 @@ awards:
 
 # ── Skills (btop-style meters) ──────────────────────────────────────────
 #  level: 0–100 (how full the meter is; it's a vibe, not a test score)
+#  Keep items to ~4 per group. Trimmed extras are in the comment on each line.
 skills:
   - group: "DNA methylation"
     level: 95
-    items: [EPIC / EPICv2, MM285, WGBS, 5mC/5hmC (duet evoC), scDEEP-mC, SeSAMe, epigenetic clocks]
+    items: [EPIC / EPICv2, MM285, WGBS, epigenetic clocks]          # also: 5mC/5hmC (duet evoC), scDEEP-mC, SeSAMe
   - group: "Chromatin & 3D genome"
     level: 85
-    items: [Hi-C, compartments, Chrom3D, CUT&Tag, ChIP-seq, ATAC-seq, footprinting]
+    items: [Hi-C, CUT&Tag, ATAC-seq, ChIP-seq]                      # also: compartments, Chrom3D, footprinting
   - group: "Transcriptomics"
     level: 85
-    items: [bulk RNA-seq, scRNA / snRNA-seq, CITE-seq, transposable elements, spatial (Xenium, G4X)]
+    items: [bulk RNA-seq, scRNA / snRNA-seq, CITE-seq, spatial]     # also: transposable elements, Xenium, G4X
   - group: "Proteomics"
     level: 65
     items: [DIA-NN, shotgun MS, differential abundance]
   - group: "Structural biology"
     level: 70
-    items: [AlphaFold3, Chai-1, Boltz-2, FlexPepDock, interface scoring]
+    items: [AlphaFold3, Chai-1, Boltz-2, interface scoring]        # also: FlexPepDock
   - group: "Statistics & ML"
     level: 85
-    items: [Bayesian (brms / Stan), R torch, GNNs, SHAP, mixed models]
+    items: [Bayesian (brms / Stan), R torch, GNNs, SHAP]            # also: mixed models
   - group: "Computing"
     level: 90
-    items: [R / Bioconductor, Python, Nextflow / nf-core, SLURM HPC, git, Quarto]
+    items: [R / Bioconductor, Python, Nextflow / nf-core, SLURM HPC] # also: git, Quarto
   - group: "Wet lab"
     level: 75
-    items: [CRISPR knock-in design, lentiviral systems, primary cell culture, IF / high-content imaging, histology, TEM, Western, RT-qPCR]
+    items: [CRISPR knock-in, primary cell culture, high-content imaging, histology]   # also: lentiviral systems, TEM, Western, RT-qPCR
